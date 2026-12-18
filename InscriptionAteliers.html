@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ateliers La Marcasserie (Janvier – Mars 2027)</title>
+  <link rel="icon" type="image/png" href="https://www.marcasserie.org/wp-content/uploads/2023/10/LogoRond.png">
 
   <!-- Tailwind CSS pour une mise en page responsive sur mobile, tablette et ordinateur -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -87,12 +88,25 @@
         </div>
       </div>
 
-      <h1 id="ui-titre" class="font-oswald text-2xl sm:text-3xl md:text-4xl uppercase leading-snug">
-        Inscription aux ateliers de réflexion (Janvier – Mars 2027)
-      </h1>
-      <p id="ui-intro" class="mt-2 text-sm sm:text-base text-slate-100 max-w-3xl">
-        Choisissez librement le ou les ateliers qui vous intéressent et indiquez vos préférences (présentiel ou visioconférence, moment de la journée).
-      </p>
+      <div class="flex items-center gap-4 sm:gap-5 mt-3">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-1 border-2 border-[#549e39] shadow-md shrink-0 flex items-center justify-center overflow-hidden">
+          <img
+            src="https://www.marcasserie.org/wp-content/uploads/2023/10/LogoRond.png"
+            alt="Logo officiel de La Marcasserie"
+            class="w-full h-full rounded-full object-contain"
+            onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
+          >
+          <i class="hidden fa-solid fa-basket-shopping text-[#549e39] text-2xl"></i>
+        </div>
+        <div>
+          <h1 id="ui-titre" class="font-oswald text-2xl sm:text-3xl md:text-4xl uppercase leading-snug">
+            Inscription aux ateliers de réflexion (Janvier – Mars 2027)
+          </h1>
+          <p id="ui-intro" class="mt-1.5 text-sm sm:text-base text-slate-100 max-w-3xl">
+            Choisissez librement le ou les ateliers qui vous intéressent et indiquez vos préférences (présentiel ou visioconférence, moment de la journée).
+          </p>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -212,11 +226,11 @@
       <!-- Ligne supérieure : Identité du projet, accompagnement DIX Autrement / DLA 08 et garantie vie privée -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3.5">
-          <div class="w-12 h-12 rounded-xl bg-white p-1.5 shrink-0 flex items-center justify-center shadow-sm">
+          <div class="w-14 h-14 rounded-full bg-white p-1 border-2 border-[#549e39] shrink-0 flex items-center justify-center shadow-sm overflow-hidden">
             <img
-              src="https://www.marcasserie.org/wp-content/uploads/2025/07/SL-1024x1024.jpg"
-              alt="La Marcasserie"
-              class="max-h-9 w-auto object-contain"
+              src="https://www.marcasserie.org/wp-content/uploads/2023/10/LogoRond.png"
+              alt="Logo officiel de La Marcasserie"
+              class="w-full h-full rounded-full object-contain"
               onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
             >
             <i class="hidden fa-solid fa-basket-shopping text-[#549e39] text-lg"></i>
