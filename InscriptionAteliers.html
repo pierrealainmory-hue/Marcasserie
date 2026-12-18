@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ateliers La Marcasserie (Janvier – Mars 2027)</title>
+
+  <!-- Tailwind CSS pour une mise en page responsive sur mobile, tablette et ordinateur -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Police Inter (lisibilité maximale) et Oswald (repères visuels DIX Autrement) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- Icônes Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    .font-oswald {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.3px;
+    }
+    /* États visuels nets des boutons de vote par atelier */
+    .vote-choice {
+      transition: all 0.15s ease;
+    }
+    .vote-oui {
+      background-color: #16a34a !important;
+      color: #ffffff !important;
+      border-color: #15803d !important;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+    .vote-sibesoin {
+      background-color: #d97706 !important;
+      color: #ffffff !important;
+      border-color: #b45309 !important;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+    }
+    .vote-non {
+      background-color: #64748b !important;
+      color: #ffffff !important;
+      border-color: #475569 !important;
+    }
+    /* Cartes de sélection Format & Créneaux */
+    .choice-card-active {
+      border-color: #549e39 !important;
+      background-color: #f0fdf4 !important;
+      box-shadow: 0 0 0 2px rgba(84, 158, 57, 0.25);
+    }
+    /* Barre de défilement horizontale douce pour le tableau */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- EN-TÊTE PRINCIPAL -->
+  <header class="bg-[#405F59] text-white border-b-4 border-[#549e39] shadow-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <span id="ui-surtitre" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs sm:text-sm font-semibold tracking-wide">
+          La Marcasserie
+        </span>
+
+        <!-- Indicateur d'état du tableau partagé -->
+        <div class="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-xs sm:text-sm">
+          <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
+          <span id="ui-etat-sync">Chargement du tableau...</span>
+          <button type="button" id="btn-rafraichir" class="ml-1 underline text-emerald-200 hover:text-white font-medium" title="Recharger les inscriptions">
+            Actualiser
+          </button>
+        </div>
+      </div>
+
+      <h1 id="ui-titre" class="font-oswald text-2xl sm:text-3xl md:text-4xl uppercase leading-snug">
+        Inscription aux ateliers de réflexion (Janvier – Mars 2027)
+      </h1>
+      <p id="ui-intro" class="mt-2 text-sm sm:text-base text-slate-100 max-w-3xl">
+        Choisissez librement le ou les ateliers qui vous intéressent et indiquez vos préférences (présentiel ou visioconférence, moment de la journée).
+      </p>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex-grow space-y-6">
+
+    <!-- ENCADRÉ D'INFORMATION SIMPLE POUR LES ADHÉRENT·E·S -->
+    <section class="bg-emerald-50 border border-emerald-200 border-l-4 border-l-[#549e39] rounded-xl p-4 sm:p-5 text-sm sm:text-base text-emerald-950 shadow-sm">
+      <div class="flex items-start gap-3">
+        <i class="fa-solid fa-circle-info text-[#549e39] text-xl mt-0.5 shrink-0"></i>
+        <div class="space-y-1">
+          <p id="ui-encadre" class="font-medium">
+            Participation à la carte : vous pouvez vous inscrire à un seul atelier ou à plusieurs, selon les sujets qui vous intéressent (comptez environ 1h30 par atelier).
+          </p>
+          <p class="text-xs sm:text-sm text-emerald-800">
+            Les dates ci-dessous sont données à titre indicatif : les créneaux définitifs seront fixés en fonction de vos réponses. Une réunion de restitution ouverte à toutes et tous clôturera la démarche fin mars.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTE TECHNIQUE EN CAS D'INDISPONIBILITÉ DU SERVEUR -->
+    <div id="ui-alerte-script" class="hidden bg-amber-50 border border-amber-300 border-l-4 border-l-amber-600 rounded-xl p-4 text-sm text-amber-950 space-y-1.5">
+      <div class="font-bold flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+        <span>Information sur la connexion au tableau partagé</span>
+      </div>
+      <p id="ui-alerte-script-detail"></p>
+    </div>
+
+    <!-- BANNIÈRE DE RETOUR UTILISATEUR (REMPLACE ALERT) -->
+    <div id="ui-feedback" class="hidden rounded-xl border p-4 shadow-sm flex items-start justify-between gap-3" role="status" aria-live="polite">
+      <div class="flex items-start gap-3">
+        <i id="ui-feedback-icon" class="fa-solid fa-circle-check text-xl mt-0.5"></i>
+        <p id="ui-feedback-text" class="text-sm sm:text-base font-medium"></p>
+      </div>
+      <button type="button" id="btn-close-feedback" class="text-slate-500 hover:text-slate-800 p-1" aria-label="Fermer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- BARRE D'ONGLETS -->
+    <nav id="ui-onglets" class="flex flex-wrap gap-2 border-b border-slate-300 pb-3" aria-label="Navigation du sondage">
+      <!-- Boutons d'onglets générés dynamiquement -->
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- PANNEAU 1 : FORMULAIRE D'INSCRIPTION (SANS ADRESSE E-MAIL)          -->
+    <!-- =================================================================== -->
+    <section id="panneau-inscription" class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#549e39] p-5 sm:p-8 space-y-8">
+      <!-- Bandeau affiché uniquement lors de la modification d'une ligne existante -->
+      <div id="bandeau-edition" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-emerald-950">
+          <i class="fa-solid fa-user-pen text-emerald-700 text-lg"></i>
+          <div>
+            <p class="font-bold text-sm sm:text-base" id="texte-edition-nom">Modification de votre inscription</p>
+            <p class="text-xs sm:text-sm text-emerald-800">Ajustez vos choix ci-dessous puis validez.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-annuler-edition-haut" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-400 text-emerald-900 text-xs sm:text-sm font-semibold hover:bg-emerald-100">
+          Revenir à une nouvelle inscription
+        </button>
+      </div>
+
+      <div id="contenu-formulaire" class="space-y-8">
+        <!-- Injecté dynamiquement à partir de CONFIG -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANNEAU 2 : TABLEAU COLLECTIF DES INSCRIT·E·S                       -->
+    <!-- =================================================================== -->
+    <section id="panneau-tableau" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#405F59] p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-oswald text-xl sm:text-2xl uppercase text-[#405F59]">
+            Tableau collectif des participations
+          </h2>
+          <p class="text-sm text-slate-600">
+            Vous pouvez modifier votre ligne à tout moment en cliquant sur « Modifier ».
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <span class="px-2.5 py-1 rounded-lg bg-green-100 text-green-800 font-semibold">Oui</span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Si besoin</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold">Non</span>
+        </div>
+      </div>
+
+      <div id="conteneur-tableau">
+        <!-- Tableau croisé injecté dynamiquement -->
+      </div>
+    </section>
+
+    <!-- MODALE DE CONFIRMATION DE SUPPRESSION (SANS WINDOW.CONFIRM) -->
+    <div id="modale-suppression" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border-t-4 border-rose-600 space-y-4">
+        <h3 class="font-oswald text-xl uppercase text-slate-900">Retirer cette inscription ?</h3>
+        <p id="modale-suppression-texte" class="text-sm sm:text-base text-slate-700"></p>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" id="btn-annuler-suppr" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 text-sm">
+            Annuler
+          </button>
+          <button type="button" id="btn-confirmer-suppr" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">
+            Oui, retirer la ligne
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-xs sm:text-sm text-slate-500 text-center">
+      <p id="ui-pied" class="font-medium text-[#405F59]">
+        La Marcasserie — Ateliers participatifs (Janvier – Mars 2027)
+      </p>
+    </div>
+  </footer>
+
+  <!-- SCRIPT PRINCIPAL DU SONDAGE COLLECTIF -->
+  <script>
+    /**
+     * ========================================================================
+     * 1. POINT D'ACCÈS DU TABLEAU PARTAGÉ
+     * ========================================================================
+     */
+    const API_TABLEAU_URL = "https://script.google.com/macros/s/AKfycbzJWViczThhwOzAS61-c3EOXoD_ETGyVuP63Dh37kr1IQYQ8pzhq7aUf1H28PN4MMw/exec";
+
+    /**
+     * ========================================================================
+     * 2. CONFIGURATION DE L'AFFICHAGE ADHÉRENTS
+     * ========================================================================
+     */
+    const CONFIG = {
+      titres: {
+        pageNavigateur: "Ateliers La Marcasserie (Janvier – Mars 2027)",
+        surTitre: "La Marcasserie",
+        principal: "Inscription aux ateliers de réflexion (Janvier – Mars 2027)",
+        introduction: "Choisissez librement le ou les ateliers qui vous intéressent et indiquez vos préférences (présentiel ou visioconférence, moment de la journée).",
+        encadreInfo: "Participation à la carte : vous pouvez vous inscrire à un seul atelier ou à plusieurs, selon les sujets qui vous intéressent (comptez environ 1h30 par atelier).",
+        piedDePage: "La Marcasserie — Ateliers participatifs (Janvier – Mars 2027)"
+      },
+      ongletsFormulaire: [
+        { id: "inscription", libelle: "1. S'inscrire" },
+        { id: "tableau", libelle: "2. Tableau des inscrit·e·s" }
+      ],
+      champs: {
+        nom: {
+          cle: "nom",
+          libelle: "Votre prénom et votre nom",
+          placeholder: "Ex. : Claire Martin"
+        },
+        optionsVoteAtelier: ["Oui", "Si besoin", "Non"],
+        ateliers: [
+          {
+            cle: "a1",
+            code: "Atelier 1",
+            titre: "Notre futur local et son implantation",
+            dateIndicative: "Mardi 26 janvier 2027 (indicatif)",
+            description: "Rester, déménager, louer ou acheter : critères d'accessibilité et équilibre économique."
+          },
+          {
+            cle: "a2",
+            code: "Atelier 2",
+            titre: "De nouveaux services pour faciliter vos achats",
+            dateIndicative: "Mardi 9 février 2027 (indicatif)",
+            description: "Précommandes régulières avec retrait de paniers prêts, entraide ou livraison."
+          },
+          {
+            cle: "a3",
+            code: "Atelier 3",
+            titre: "Les outils du quotidien en magasin",
+            dateIndicative: "Mardi 23 février 2027 (indicatif)",
+            description: "Passage en caisse, pesée, étiquetage des produits, suivi des stocks et planning."
+          },
+          {
+            cle: "a4",
+            code: "Atelier 4",
+            titre: "Organisation humaine et participation bénévole",
+            dateIndicative: "Mardi 9 mars 2027 (indicatif)",
+            description: "Articulation entre travail salarié, groupes de travail et vacations mensuelles."
+          }
+        ],
+        format: {
+          cle: "format",
+          libelle: "Préférez-vous participer en présentiel ou en visioconférence ?",
+          options: [
+            "En présentiel",
+            "En visioconférence",
+            "Les deux me conviennent"
+          ]
+        },
+        creneaux: {
+          cle: "creneaux",
+          libelle: "Quel moment de la journée préférez-vous ?",
+          options: [
+            "Matinée",
+            "Après-midi",
+            "Fin de journée (à partir de 18h00)"
+          ]
+        },
+        commentaire: {
+          cle: "commentaire",
+          libelle: "Précisions ou indisponibilités éventuelles (facultatif)",
+          placeholder: "Ex. : Plutôt disponible le mardi ou le jeudi, absent·e début février..."
+        }
+      }
+    };
+
+    /**
+     * ========================================================================
+     * 3. ÉTAT DE L'INTERFACE
+     * ========================================================================
+     */
+    let INSCRIPTIONS = [];
+    let ongletActif = "inscription";
+    let editionId = null;
+    let idSuppressionEnAttente = null;
+    let etatVotes = {};
+    let modeSecoursLocal = false;
+
+    /**
+     * Échappement HTML sécurisé
+     */
+    function echapper(texte) {
+      return String(texte || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * Catégorise une chaîne de format en 'presentiel', 'visio' ou 'souple'
+     * pour garantir un croisement fiable même si le libellé évolue dans FORM_CONFIG.
+     */
+    function categoriserFormat(fmt) {
+      const s = String(fmt || "").toLowerCase();
+      if (s.indexOf("présentiel") !== -1 || s.indexOf("presentiel") !== -1) return "presentiel";
+      if (s.indexOf("visio") !== -1) return "visio";
+      return "souple";
+    }
+
+    /**
+     * Catégorise un créneau horaire en 'matin', 'apres_midi' ou 'soir'
+     */
+    function categoriserCreneau(cr) {
+      const s = String(cr || "").toLowerCase();
+      if (s.indexOf("matin") !== -1) return "matin";
+      if (s.indexOf("après") !== -1 || s.indexOf("apres") !== -1 || s.indexOf("14h") !== -1) return "apres_midi";
+      if (s.indexOf("fin") !== -1 || s.indexOf("soir") !== -1 || s.indexOf("18h") !== -1) return "soir";
+      return cr;
+    }
+
+    /**
+     * Initialise tous les choix d'ateliers à "Non" par défaut
+     */
+    function initialiserVotesParDefaut() {
+      etatVotes = {};
+      CONFIG.champs.ateliers.forEach((a) => {
+        etatVotes[a.cle] = "Non";
+      });
+    }
+
+    /**
+     * Applique les titres issus de CONFIG dans l'en-tête et le pied de page
+     */
+    function appliquerTitres() {
+      document.title = CONFIG.titres.pageNavigateur || "Ateliers La Marcasserie";
+      document.getElementById("ui-surtitre").textContent = CONFIG.titres.surTitre || "";
+      document.getElementById("ui-titre").textContent = CONFIG.titres.principal || "";
+      document.getElementById("ui-intro").textContent = CONFIG.titres.introduction || "";
+      document.getElementById("ui-encadre").textContent = CONFIG.titres.encadreInfo || "";
+      document.getElementById("ui-pied").textContent = CONFIG.titres.piedDePage || "";
+    }
+
+    /**
+     * Affiche un message d'information, de succès ou d'erreur sans utiliser alert()
+     */
+    function afficherMessage(texte, type = "succes") {
+      const box = document.getElementById("ui-feedback");
+      const icon = document.getElementById("ui-feedback-icon");
+      const txt = document.getElementById("ui-feedback-text");
+
+      if (!texte) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      box.className = "rounded-xl border p-4 shadow-sm flex items-start justify-between gap-3 ";
+      if (type === "erreur") {
+        box.classList.add("bg-rose-50", "border-rose-300", "text-rose-950");
+        icon.className = "fa-solid fa-circle-exclamation text-rose-600 text-xl mt-0.5";
+      } else if (type === "info") {
+        box.classList.add("bg-amber-50", "border-amber-300", "text-amber-950");
+        icon.className = "fa-solid fa-circle-info text-amber-600 text-xl mt-0.5";
+      } else {
+        box.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+        icon.className = "fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5";
+      }
+
+      txt.textContent = texte;
+      box.classList.remove("hidden");
+    }
+
+    /**
+     * Met à jour la pastille d'état du tableau collectif
+     */
+    function majStatutSync(etat, message) {
+      const dot = document.getElementById("syncDot");
+      const lbl = document.getElementById("ui-etat-sync");
+      lbl.textContent = message;
+      dot.className = "w-2.5 h-2.5 rounded-full ";
+      if (etat === "ok") dot.classList.add("bg-emerald-400");
+      else if (etat === "erreur") dot.classList.add("bg-rose-400");
+      else dot.classList.add("bg-amber-300", "animate-pulse");
+    }
+
+    /**
+     * ========================================================================
+     * 4. NAVIGATION ENTRE LES 2 ONGLETS ADHÉRENTS
+     * ========================================================================
+     */
+    function basculerOnglet(id) {
+      ongletActif = id;
+      rendreOnglets();
+      const pInsc = document.getElementById("panneau-inscription");
+      const pTab = document.getElementById("panneau-tableau");
+
+      if (id === "inscription") {
+        pInsc.classList.remove("hidden");
+        pTab.classList.remove("hidden");
+      } else {
+        pInsc.classList.add("hidden");
+        pTab.classList.remove("hidden");
+      }
+      rendreTableau();
+    }
+
+    function rendreOnglets() {
+      const nav = document.getElementById("ui-onglets");
+      nav.innerHTML = "";
+
+      const listeOnglets = [
+        { id: "inscription", libelle: editionId ? "1. Modifier mon inscription" : "1. S'inscrire aux ateliers" },
+        { id: "tableau", libelle: `2. Voir les inscrit·e·s (${INSCRIPTIONS.length})` }
+      ];
+
+      listeOnglets.forEach((o) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const estActif = o.id === ongletActif;
+        btn.className = estActif
+          ? "px-4 py-2.5 rounded-xl font-semibold text-sm sm:text-base bg-[#405F59] text-white shadow-sm flex items-center gap-2"
+          : "px-4 py-2.5 rounded-xl font-semibold text-sm sm:text-base bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 flex items-center gap-2";
+
+        const ic = o.id === "inscription" ? "fa-pen-to-square" : "fa-table";
+        btn.innerHTML = `<i class="fa-solid ${ic}"></i><span>${echapper(o.libelle)}</span>`;
+        btn.addEventListener("click", () => basculerOnglet(o.id));
+        nav.appendChild(btn);
+      });
+    }
+
+    /**
+     * ========================================================================
+     * 5. CONSTRUCTION DU FORMULAIRE ADHÉRENTS
+     * ========================================================================
+     */
+    function construireFormulaire() {
+      const c = CONFIG.champs;
+      const conteneur = document.getElementById("contenu-formulaire");
+
+      const detailsFormat = {
+        presentiel: {
+          icone: "fa-people-group",
+          badge: "Sur place",
+          aide: "Réunion à Charleville-Mézières, uniquement sur le ou les ateliers que vous avez choisis."
+        },
+        visio: {
+          icone: "fa-video",
+          badge: "À distance",
+          aide: "Participation en visioconférence depuis chez vous."
+        },
+        souple: {
+          icone: "fa-arrows-left-right",
+          badge: "Indifférent",
+          aide: "Disponible aussi bien sur place qu'en visioconférence."
+        }
+      };
+
+      const iconesCreneau = {
+        matin: "fa-sun",
+        apres_midi: "fa-cloud-sun",
+        soir: "fa-moon"
+      };
+
+      let html = "";
+
+      // 1. PRÉNOM ET NOM
+      html += `
+        <div class="space-y-2">
+          <label for="champ-nom" class="block font-oswald text-lg uppercase text-[#405F59]">
+            1. ${echapper(c.nom.libelle)} <span class="text-rose-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="champ-nom"
+            maxlength="70"
+            placeholder="${echapper(c.nom.placeholder || "Ex. : Marie Dupont")}"
+            class="w-full sm:max-w-md rounded-xl border-2 border-slate-300 px-4 py-3 text-base text-slate-900 focus:border-[#405F59] focus:outline-none"
+          >
+        </div>
+      `;
+
+      // 2. CHOIX À LA CARTE DES ATELIERS
+      html += `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#549e39] pb-1.5">
+            <span class="font-oswald text-lg uppercase text-[#405F59]">
+              2. Le ou les ateliers qui vous intéressent <span class="text-rose-600">*</span>
+            </span>
+            <span class="text-xs sm:text-sm font-medium text-emerald-800">Un seul atelier ou plusieurs, sans aucune obligation</span>
+          </div>
+          <div class="space-y-3">
+      `;
+
+      c.ateliers.forEach((a) => {
+        html += `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-base text-[#405F59]">${echapper(a.code)} – ${echapper(a.titre)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold">
+                  ${echapper(a.dateIndicative)}
+                </span>
+              </div>
+              <p class="text-sm text-slate-600">${echapper(a.description)}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 shrink-0 sm:min-w-[330px]" id="votes-${echapper(a.cle)}"></div>
+          </div>
+        `;
+      });
+
+      html += `</div></div>`;
+
+      // 3. PRÉSENTIEL OU VISIOCONFÉRENCE
+      html += `
+        <div class="space-y-3">
+          <div class="border-b-2 border-[#549e39] pb-1.5">
+            <span class="font-oswald text-lg uppercase text-[#405F59]">
+              3. ${echapper(c.format.libelle)} <span class="text-rose-600">*</span>
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="groupe-format">
+      `;
+
+      c.format.options.forEach((optF, idx) => {
+        const cat = categoriserFormat(optF);
+        const info = detailsFormat[cat] || detailsFormat.souple;
+        html += `
+          <label class="carte-format rounded-xl border-2 border-slate-200 bg-slate-50 p-4 cursor-pointer hover:border-[#405F59] transition flex flex-col justify-between gap-2" data-format-idx="${idx}">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#549e39]">
+                  <i class="fa-solid ${info.icone}"></i>
+                  <span>${echapper(info.badge)}</span>
+                </span>
+                <input type="radio" name="champ-format" value="${echapper(optF)}" class="w-5 h-5 accent-[#405F59]">
+              </div>
+              <div class="font-bold text-sm sm:text-base text-slate-900">${echapper(optF)}</div>
+            </div>
+            <p class="text-xs text-slate-600">${echapper(info.aide)}</p>
+          </label>
+        `;
+      });
+
+      html += `</div></div>`;
+
+      // 4. MOMENT DE LA JOURNÉE PRÉFÉRÉ
+      html += `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#549e39] pb-1.5">
+            <span class="font-oswald text-lg uppercase text-[#405F59]">
+              4. ${echapper(c.creneaux.libelle)} <span class="text-rose-600">*</span>
+            </span>
+            <span class="text-xs sm:text-sm text-slate-500">Plusieurs choix possibles</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="groupe-creneaux">
+      `;
+
+      c.creneaux.options.forEach((optC) => {
+        const catC = categoriserCreneau(optC);
+        const ic = iconesCreneau[catC] || "fa-clock";
+        html += `
+          <label class="carte-creneau rounded-xl border-2 border-slate-200 bg-slate-50 p-4 cursor-pointer hover:border-[#405F59] transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid ${ic} text-[#549e39] text-lg"></i>
+              <span class="font-bold text-sm sm:text-base text-slate-900">${echapper(optC)}</span>
+            </div>
+            <input type="checkbox" name="champ-creneaux" value="${echapper(optC)}" class="w-5 h-5 rounded accent-[#405F59]">
+          </label>
+        `;
+      });
+
+      html += `</div></div>`;
+
+      // 5. COMMENTAIRE FACULTATIF
+      html += `
+        <div class="space-y-2">
+          <label for="champ-commentaire" class="block font-oswald text-base uppercase text-[#405F59]">
+            5. ${echapper(c.commentaire.libelle)}
+          </label>
+          <textarea
+            id="champ-commentaire"
+            rows="2"
+            maxlength="280"
+            placeholder="${echapper(c.commentaire.placeholder)}"
+            class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-sm sm:text-base text-slate-900 focus:border-[#405F59] focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- BOUTONS D'ACTION -->
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3">
+          <button type="button" id="btn-annuler-edition" class="hidden px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm">
+            Annuler la modification
+          </button>
+          <button type="button" id="btn-enregistrer" class="px-6 py-3.5 rounded-xl bg-[#549e39] hover:bg-[#46872e] text-white font-bold text-base shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-check"></i>
+            <span id="libelle-btn-enregistrer">Enregistrer mes choix</span>
+          </button>
+        </div>
+      `;
+
+      conteneur.innerHTML = html;
+
+      conteneur.querySelectorAll('input[name="champ-format"]').forEach((radio) => {
+        radio.addEventListener("change", majSurbrillanceChoix);
+      });
+      conteneur.querySelectorAll('input[name="champ-creneaux"]').forEach((chk) => {
+        chk.addEventListener("change", majSurbrillanceChoix);
+      });
+
+      document.getElementById("btn-enregistrer").addEventListener("click", soumettreInscription);
+      document.getElementById("btn-annuler-edition").addEventListener("click", reinitialiserFormulaire);
+      rafraichirBoutonsVotes();
+    }
+
+    function majSurbrillanceChoix() {
+      document.querySelectorAll(".carte-format").forEach((lbl) => {
+        const input = lbl.querySelector('input[name="champ-format"]');
+        lbl.classList.toggle("choice-card-active", Boolean(input && input.checked));
+      });
+      document.querySelectorAll(".carte-creneau").forEach((lbl) => {
+        const input = lbl.querySelector('input[name="champ-creneaux"]');
+        lbl.classList.toggle("choice-card-active", Boolean(input && input.checked));
+      });
+    }
+
+    function rafraichirBoutonsVotes() {
+      const options = CONFIG.champs.optionsVoteAtelier || ["Oui", "Si besoin", "Non"];
+      CONFIG.champs.ateliers.forEach((a) => {
+        const zone = document.getElementById("votes-" + a.cle);
+        if (!zone) return;
+        zone.innerHTML = "";
+
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const sel = etatVotes[a.cle] === opt;
+          let clsActif = "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+          if (sel && opt === "Oui") clsActif = "vote-oui";
+          else if (sel && opt === "Si besoin") clsActif = "vote-sibesoin";
+          else if (sel && opt === "Non") clsActif = "vote-non";
+
+          btn.className = `vote-choice py-2.5 px-3 rounded-xl border font-bold text-sm flex items-center justify-center gap-1.5 ${clsActif}`;
+          const ic = opt === "Oui" ? "fa-check" : (opt === "Si besoin" ? "fa-question" : "fa-minus");
+          btn.innerHTML = `<i class="fa-solid ${ic} text-xs"></i><span>${echapper(opt)}</span>`;
+          btn.addEventListener("click", () => {
+            etatVotes[a.cle] = opt;
+            rafraichirBoutonsVotes();
+          });
+          zone.appendChild(btn);
+        });
+      });
+    }
+
+    function reinitialiserFormulaire() {
+      editionId = null;
+      initialiserVotesParDefaut();
+      const champNom = document.getElementById("champ-nom");
+      const champComm = document.getElementById("champ-commentaire");
+      if (champNom) champNom.value = "";
+      if (champComm) champComm.value = "";
+      document.querySelectorAll('input[name="champ-format"]').forEach((r) => { r.checked = false; });
+      document.querySelectorAll('input[name="champ-creneaux"]').forEach((c) => { c.checked = false; });
+      majSurbrillanceChoix();
+
+      document.getElementById("bandeau-edition").classList.add("hidden");
+      document.getElementById("btn-annuler-edition").classList.add("hidden");
+      document.getElementById("libelle-btn-enregistrer").textContent = "Enregistrer mes choix";
+      rafraichirBoutonsVotes();
+      rendreOnglets();
+    }
+
+    /**
+     * ========================================================================
+     * 6. SYNCHRONISATION DU TABLEAU COLLECTIF (LECTURE & ÉCRITURE)
+     * ========================================================================
+     */
+    async function chargerDonneesServeur() {
+      majStatutSync("chargement", "Actualisation...");
+      const alerteScript = document.getElementById("ui-alerte-script");
+      alerteScript.classList.add("hidden");
+
+      try {
+        const sep = API_TABLEAU_URL.indexOf("?") === -1 ? "?" : "&";
+        const reponse = await fetch(API_TABLEAU_URL + sep + "action=init&t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+
+        const texteBrut = await reponse.text();
+        let data = null;
+        try {
+          data = JSON.parse(texteBrut);
+        } catch (_) {
+          modeSecoursLocal = true;
+          INSCRIPTIONS = JSON.parse(localStorage.getItem("marcasserie_ateliers_secours") || "[]");
+          alerteScript.classList.remove("hidden");
+          document.getElementById("ui-alerte-script-detail").textContent =
+            "La liaison avec le tableau partagé est momentanément indisponible. Vos choix restent enregistrables localement sur cet appareil.";
+          majStatutSync("erreur", "Mode hors-ligne");
+          rendreOnglets();
+          rendreTableau();
+          return;
+        }
+
+        if (data.statut !== "ok") {
+          throw new Error(data.message || "Réponse inattendue du serveur.");
+        }
+
+        modeSecoursLocal = false;
+        INSCRIPTIONS = Array.isArray(data.inscriptions) ? data.inscriptions : [];
+        majStatutSync("ok", `Tableau à jour (${INSCRIPTIONS.length})`);
+        rendreOnglets();
+        rendreTableau();
+      } catch (err) {
+        modeSecoursLocal = true;
+        INSCRIPTIONS = JSON.parse(localStorage.getItem("marcasserie_ateliers_secours") || "[]");
+        majStatutSync("erreur", "Mode hors-ligne");
+        afficherMessage("Connexion au tableau partagé momentanément indisponible.", "info");
+        rendreOnglets();
+        rendreTableau();
+      }
+    }
+
+    async function soumettreInscription() {
+      afficherMessage("");
+      const nom = (document.getElementById("champ-nom").value || "").trim();
+      if (!nom) {
+        afficherMessage("Merci d'indiquer votre prénom et votre nom à l'étape 1.", "erreur");
+        document.getElementById("champ-nom").focus();
+        return;
+      }
+
+      const auMoinsUnAtelier = CONFIG.champs.ateliers.some((a) => etatVotes[a.cle] && etatVotes[a.cle] !== "Non");
+      if (!auMoinsUnAtelier) {
+        afficherMessage("Merci de sélectionner au moins un atelier (« Oui » ou « Si besoin ») à l'étape 2.", "erreur");
+        return;
+      }
+
+      let formatChoisi = "";
+      document.querySelectorAll('input[name="champ-format"]').forEach((r) => {
+        if (r.checked) formatChoisi = r.value;
+      });
+      if (!formatChoisi) {
+        afficherMessage("Merci d'indiquer votre choix entre présentiel et visioconférence à l'étape 3.", "erreur");
+        return;
+      }
+
+      const creneauxChoisis = [];
+      document.querySelectorAll('input[name="champ-creneaux"]').forEach((c) => {
+        if (c.checked) creneauxChoisis.push(c.value);
+      });
+      if (creneauxChoisis.length === 0) {
+        afficherMessage("Merci de cocher le créneau horaire que vous préférez à l'étape 4.", "erreur");
+        return;
+      }
+
+      const payload = {
+        action: "enregistrer",
+        id: editionId,
+        nom: nom,
+        votes: { ...etatVotes },
+        format: formatChoisi,
+        creneaux: creneauxChoisis,
+        commentaire: (document.getElementById("champ-commentaire").value || "").trim()
+      };
+
+      const btn = document.getElementById("btn-enregistrer");
+      const lblBtn = document.getElementById("libelle-btn-enregistrer");
+      btn.disabled = true;
+      lblBtn.textContent = "Enregistrement en cours...";
+
+      if (modeSecoursLocal) {
+        if (editionId) {
+          INSCRIPTIONS = INSCRIPTIONS.map((x) => (x.id === editionId ? { ...payload, id: editionId } : x));
+        } else {
+          INSCRIPTIONS.push({ ...payload, id: "local-" + Date.now() });
+        }
+        localStorage.setItem("marcasserie_ateliers_secours", JSON.stringify(INSCRIPTIONS));
+        btn.disabled = false;
+        reinitialiserFormulaire();
+        afficherMessage("Participation enregistrée localement sur cet appareil.", "info");
+        rendreTableau();
+        return;
+      }
+
+      try {
+        const reponse = await fetch(API_TABLEAU_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const res = await reponse.json();
+        if (res.statut !== "ok") {
+          throw new Error(res.message || "Échec de l'enregistrement.");
+        }
+
+        INSCRIPTIONS = Array.isArray(res.inscriptions) ? res.inscriptions : [];
+        majStatutSync("ok", `Tableau à jour (${INSCRIPTIONS.length})`);
+        const etaitModification = Boolean(editionId);
+        reinitialiserFormulaire();
+        afficherMessage(
+          etaitModification
+            ? "Vos modifications ont bien été enregistrées dans le tableau collectif !"
+            : "Merci ! Vos choix d'ateliers, de format et d'horaire sont bien enregistrés.",
+          "succes"
+        );
+        rendreTableau();
+      } catch (err) {
+        afficherMessage("Erreur lors de l'enregistrement : " + (err.message || err), "erreur");
+      } finally {
+        btn.disabled = false;
+        lblBtn.textContent = editionId ? "Enregistrer mes modifications" : "Enregistrer mes choix";
+      }
+    }
+
+    /**
+     * Recharge une inscription existante dans le formulaire pour modification
+     */
+    function chargerPourModification(id) {
+      const cible = INSCRIPTIONS.find((x) => x.id === id);
+      if (!cible) return;
+
+      editionId = cible.id;
+      document.getElementById("champ-nom").value = cible.nom || "";
+      document.getElementById("champ-commentaire").value = cible.commentaire || "";
+
+      etatVotes = {};
+      CONFIG.champs.ateliers.forEach((a) => {
+        etatVotes[a.cle] = (cible.votes && cible.votes[a.cle]) ? cible.votes[a.cle] : "Non";
+      });
+      rafraichirBoutonsVotes();
+
+      const catCibleFormat = categoriserFormat(cible.format);
+      document.querySelectorAll('input[name="champ-format"]').forEach((r) => {
+        r.checked = Boolean(cible.format) && categoriserFormat(r.value) === catCibleFormat;
+      });
+
+      const catsCibleCreneaux = Array.isArray(cible.creneaux) ? cible.creneaux.map(categoriserCreneau) : [];
+      document.querySelectorAll('input[name="champ-creneaux"]').forEach((c) => {
+        c.checked = catsCibleCreneaux.indexOf(categoriserCreneau(c.value)) !== -1;
+      });
+      majSurbrillanceChoix();
+
+      document.getElementById("texte-edition-nom").textContent = "Modification des choix de " + cible.nom;
+      document.getElementById("bandeau-edition").classList.remove("hidden");
+      document.getElementById("btn-annuler-edition").classList.remove("hidden");
+      document.getElementById("libelle-btn-enregistrer").textContent = "Enregistrer mes modifications";
+
+      basculerOnglet("inscription");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Ouverture et validation de la modale de suppression
+     */
+    function ouvrirModaleSuppression(id) {
+      const cible = INSCRIPTIONS.find((x) => x.id === id);
+      if (!cible) return;
+      idSuppressionEnAttente = id;
+      document.getElementById("modale-suppression-texte").textContent =
+        `Voulez-vous vraiment retirer la participation de « ${cible.nom} » du tableau ?`;
+      document.getElementById("modale-suppression").classList.remove("hidden");
+    }
+
+    async function confirmerSuppression() {
+      if (!idSuppressionEnAttente) return;
+      const id = idSuppressionEnAttente;
+      idSuppressionEnAttente = null;
+      document.getElementById("modale-suppression").classList.add("hidden");
+
+      if (modeSecoursLocal) {
+        INSCRIPTIONS = INSCRIPTIONS.filter((x) => x.id !== id);
+        localStorage.setItem("marcasserie_ateliers_secours", JSON.stringify(INSCRIPTIONS));
+        if (editionId === id) reinitialiserFormulaire();
+        rendreOnglets();
+        rendreTableau();
+        return;
+      }
+
+      try {
+        majStatutSync("chargement", "Suppression en cours...");
+        const reponse = await fetch(API_TABLEAU_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "supprimer", id: id })
+        });
+        const res = await reponse.json();
+        if (res.statut !== "ok") throw new Error(res.message || "Suppression impossible.");
+
+        INSCRIPTIONS = Array.isArray(res.inscriptions) ? res.inscriptions : [];
+        if (editionId === id) reinitialiserFormulaire();
+        majStatutSync("ok", `Tableau à jour (${INSCRIPTIONS.length})`);
+        afficherMessage("La ligne a bien été retirée.", "info");
+        rendreOnglets();
+        rendreTableau();
+      } catch (err) {
+        afficherMessage("Erreur lors de la suppression : " + (err.message || err), "erreur");
+      }
+    }
+
+    /**
+     * ========================================================================
+     * 7. RENDU DU TABLEAU COLLECTIF FAÇON FRAMADATE
+     * ========================================================================
+     */
+    function badgeVoteHtml(val) {
+      if (val === "Oui") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-xs font-bold"><i class="fa-solid fa-check"></i>Oui</span>`;
+      }
+      if (val === "Si besoin") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Si besoin</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs">Non</span>`;
+    }
+
+    function badgeFormatCourt(fmt) {
+      const cat = categoriserFormat(fmt);
+      if (cat === "presentiel") {
+        return `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-xs font-semibold">Présentiel</span>`;
+      }
+      if (cat === "visio") {
+        return `<span class="inline-block px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-xs font-semibold">Visio</span>`;
+      }
+      return `<span class="inline-block px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-semibold">Présentiel ou Visio</span>`;
+    }
+
+    function libelleCreneauCourt(cr) {
+      const cat = categoriserCreneau(cr);
+      if (cat === "matin") return "Matinée";
+      if (cat === "apres_midi") return "Après-midi";
+      if (cat === "soir") return "Fin de journée (18h+)";
+      return cr;
+    }
+
+    function rendreTableau() {
+      const conteneur = document.getElementById("conteneur-tableau");
+      const ateliers = CONFIG.champs.ateliers;
+
+      if (INSCRIPTIONS.length === 0) {
+        conteneur.innerHTML = `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-8 text-center text-slate-500">
+            Aucune inscription enregistrée pour le moment. Remplissez le formulaire ci-dessus pour ajouter la première participation.
+          </div>
+        `;
+        return;
+      }
+
+      const totauxOui = {};
+      const totauxSb = {};
+      ateliers.forEach((a) => { totauxOui[a.cle] = 0; totauxSb[a.cle] = 0; });
+
+      let html = `
+        <div class="overflow-x-auto table-scroll border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse min-w-[860px] text-sm">
+            <thead>
+              <tr class="bg-[#405F59] text-white">
+                <th class="p-3 font-semibold border-r border-white/15">Participant·e</th>
+      `;
+
+      ateliers.forEach((a) => {
+        html += `
+          <th class="p-3 text-center font-semibold border-r border-white/15">
+            <div class="font-oswald uppercase">${echapper(a.code)}</div>
+            <div class="text-[11px] font-normal text-emerald-200">${echapper(a.titre)}</div>
+          </th>
+        `;
+      });
+
+      html += `
+                <th class="p-3 font-semibold border-r border-white/15">Format souhaité</th>
+                <th class="p-3 font-semibold border-r border-white/15">Créneau préféré</th>
+                <th class="p-3 font-semibold border-r border-white/15">Précisions</th>
+                <th class="p-3 text-center font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+      `;
+
+      INSCRIPTIONS.forEach((ins) => {
+        const creneauxCourts = (ins.creneaux || []).map(libelleCreneauCourt).join(", ");
+        html += `
+          <tr class="hover:bg-slate-50 ${editionId === ins.id ? "bg-emerald-50/50" : ""}">
+            <td class="p-3 font-bold text-slate-900 border-r border-slate-200">${echapper(ins.nom)}</td>
+        `;
+
+        ateliers.forEach((a) => {
+          const v = (ins.votes && ins.votes[a.cle]) ? ins.votes[a.cle] : "Non";
+          if (v === "Oui") totauxOui[a.cle]++;
+          if (v === "Si besoin") totauxSb[a.cle]++;
+          html += `<td class="p-3 text-center border-r border-slate-200">${badgeVoteHtml(v)}</td>`;
+        });
+
+        html += `
+            <td class="p-3 border-r border-slate-200">${badgeFormatCourt(ins.format)}</td>
+            <td class="p-3 border-r border-slate-200 text-xs font-medium text-slate-700">${echapper(creneauxCourts)}</td>
+            <td class="p-3 border-r border-slate-200 text-xs text-slate-600">${ins.commentaire ? echapper(ins.commentaire) : "—"}</td>
+            <td class="p-2.5 text-center whitespace-nowrap">
+              <button type="button" data-modif="${echapper(ins.id)}" class="btn-modif px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-[#405F59] text-xs font-semibold mr-1">
+                Modifier
+              </button>
+              <button type="button" data-suppr="${echapper(ins.id)}" class="btn-suppr px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+                Retirer
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      // Ligne des totaux en pied de tableau
+      html += `
+            </tbody>
+            <tfoot>
+              <tr class="bg-slate-100 border-t-2 border-[#405F59] font-bold text-[#405F59]">
+                <td class="p-3 border-r border-slate-300">Total (${INSCRIPTIONS.length} inscrit·e·s)</td>
+      `;
+
+      ateliers.forEach((a) => {
+        html += `
+          <td class="p-3 text-center border-r border-slate-300">
+            <div class="text-green-800">${totauxOui[a.cle]} Oui</div>
+            ${totauxSb[a.cle] > 0 ? `<div class="text-xs text-amber-800 font-semibold">+ ${totauxSb[a.cle]} si besoin</div>` : ""}
+          </td>
+        `;
+      });
+
+      html += `
+                <td colspan="4" class="p-3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+
+      conteneur.innerHTML = html;
+
+      conteneur.querySelectorAll(".btn-modif").forEach((b) => {
+        b.addEventListener("click", () => chargerPourModification(b.getAttribute("data-modif")));
+      });
+      conteneur.querySelectorAll(".btn-suppr").forEach((b) => {
+        b.addEventListener("click", () => ouvrirModaleSuppression(b.getAttribute("data-suppr")));
+      });
+    }
+
+    /**
+     * ========================================================================
+     * 8. DÉMARRAGE AU CHARGEMENT DE LA PAGE
+     * ========================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      appliquerTitres();
+      initialiserVotesParDefaut();
+      construireFormulaire();
+      basculerOnglet("inscription");
+
+      document.getElementById("btn-rafraichir").addEventListener("click", chargerDonneesServeur);
+      document.getElementById("btn-close-feedback").addEventListener("click", () => afficherMessage(""));
+      document.getElementById("btn-annuler-edition-haut").addEventListener("click", reinitialiserFormulaire);
+      document.getElementById("btn-annuler-suppr").addEventListener("click", () => {
+        idSuppressionEnAttente = null;
+        document.getElementById("modale-suppression").classList.add("hidden");
+      });
+      document.getElementById("btn-confirmer-suppr").addEventListener("click", confirmerSuppression);
+
+      chargerDonneesServeur();
+    });
+  </script>
+</body>
+</html>
