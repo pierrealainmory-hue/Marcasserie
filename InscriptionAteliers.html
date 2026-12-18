@@ -205,12 +205,91 @@
 
   </main>
 
-  <!-- PIED DE PAGE -->
-  <footer class="bg-white border-t border-slate-200 mt-8">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-xs sm:text-sm text-slate-500 text-center">
-      <p id="ui-pied" class="font-medium text-[#405F59]">
-        La Marcasserie — Ateliers participatifs (Janvier – Mars 2027)
-      </p>
+  <!-- PIED DE PAGE INSTITUTIONNEL & PARTICIPATIF -->
+  <footer class="bg-[#405F59] text-white border-t-4 border-[#549e39] mt-10 shadow-inner">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+      <!-- Ligne supérieure : Identité du projet, accompagnement DIX Autrement / DLA 08 et garantie vie privée -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-white p-1.5 shrink-0 flex items-center justify-center shadow-sm">
+            <img
+              src="https://www.marcasserie.org/wp-content/uploads/2025/07/SL-1024x1024.jpg"
+              alt="La Marcasserie"
+              class="max-h-9 w-auto object-contain"
+              onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
+            >
+            <i class="hidden fa-solid fa-basket-shopping text-[#549e39] text-lg"></i>
+          </div>
+          <div class="space-y-1">
+            <p id="ui-pied" class="font-oswald text-base sm:text-lg uppercase tracking-wide text-white">
+              La Marcasserie — Ateliers participatifs (Janvier – Mars 2027)
+            </p>
+            <p class="text-xs sm:text-sm text-slate-100 leading-snug">
+              Accompagnement animé par <span class="font-semibold text-emerald-200">DIX Autrement</span> dans le cadre du <span class="font-semibold text-white">Dispositif Local d'Accompagnement (DLA) des Ardennes</span> porté par <span class="font-semibold text-white">France Active Champagne-Ardenne</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-emerald-100 self-start md:self-center shrink-0">
+          <i class="fa-solid fa-shield-halved text-[#86efac] text-base"></i>
+          <span>Sans collecte d'e-mail • Données dédiées aux ateliers</span>
+        </div>
+      </div>
+
+      <!-- Ligne inférieure : Logos et mentions des partenaires financeurs du DLA 08 -->
+      <div class="pt-5 border-t border-white/15 space-y-3">
+        <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">
+          Accompagnement soutenu et cofinancé par :
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 items-center">
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="Dispositif Local d'Accompagnement (DLA)">
+            <img src="https://www.avise.org/sites/default/files/media/image/Logo%20DLA_haute%20def.png" alt="DLA" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">DLA 08</span>
+          </div>
+
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="France Active Champagne-Ardenne">
+            <img src="https://www.francenum.gouv.fr/files/styles/image_illustrative_4_3/public/Images/Logos%20partenaires/logo_FA_0.PNG?itok=hVhGejMR" alt="France Active" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">France Active</span>
+          </div>
+
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="Cofinancé par l'Union européenne (FSE+)">
+            <img src="https://www.europe-en-normandie.eu/sites/default/files/2024-09/FR%20Cofinanc%C3%A9%20par%20l%E2%80%99Union%20europ%C3%A9enne_POS.png" alt="Union européenne" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">Union européenne</span>
+          </div>
+
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="Préfet de la région Grand Est (DREETS)">
+            <img src="https://www.culture.gouv.fr/mc/content/download/362152/file/PREF_region_Grand_Est_RVB.jpg?inLanguage=fre-FR&amp;version=4" alt="Préfet Grand Est" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">Préfet Grand Est</span>
+          </div>
+
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="Banque des Territoires – Groupe Caisse des Dépôts">
+            <img src="https://franceurbaine.org/app/uploads/2025/10/banque-territoires-logo-endos-vertical-pos-rvb-2-1-1024x976.jpg" alt="Banque des Territoires" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">Banque des Territoires</span>
+          </div>
+
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="Région Grand Est">
+            <img src="https://www.grandest.fr/wp-content/uploads/2022/06/rge-rvb.png" alt="Région Grand Est" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">Région Grand Est</span>
+          </div>
+
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="Conseil départemental des Ardennes">
+            <img src="https://www.pingenardenne.fr/media/uploaded/sites/18815/partenaire/61cdb203d1c3d_modelecaroussel0.jpg" alt="Département des Ardennes" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">Département 08</span>
+          </div>
+
+          <div class="bg-white rounded-lg p-1.5 h-11 flex items-center justify-center shadow-sm" title="Allocations familiales – CAF des Ardennes">
+            <img src="https://www.levaudoue.fr/wp-content/uploads/2023/01/logo_caf.jpg" alt="CAF des Ardennes" class="max-h-8 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+            <span class="hidden text-[11px] font-bold text-[#405F59] text-center leading-tight">CAF Ardennes</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-200/85 leading-relaxed pt-1">
+          Dispositif cofinancé par l'Union européenne (FSE+), le Préfet de la région Grand Est (DREETS), la Banque des Territoires, la Région Grand Est, le Département des Ardennes et la CAF des Ardennes.
+        </p>
+      </div>
+
     </div>
   </footer>
 
